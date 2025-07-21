@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import './Register.css';
@@ -6,25 +7,42 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
 export default function Register() {
-  const [fullname, setFullname] = useState('');
+  const { register } = useAuth();
+  const [prenom, setPrenom] = useState('');
+  const [nom, setNom] = useState('');
   const [email, setEmail] = useState('');
+  const [tele, setTele] = useState('');
+  const [cin, setCin] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
+  const [errorMsg, setErrorMsg] = useState(null);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMsg(null);
     if (password !== passwordConfirm) {
-      alert("Les mots de passe ne correspondent pas !");
+      setErrorMsg("Les mots de passe ne correspondent pas !");
       return;
     }
-    // Ici tu pourras gérer l'inscription réelle
-    alert(`Inscription réussie pour ${fullname} (${email})`);
+
+    const data = {
+      prenom,
+      nom,
+      email,
+      tele,
+      cin,
+      password,
+    };
+
+    const result = await register(data);
+    if (!result.success) {
+      setErrorMsg(result.message);
+    }
   };
 
   return (
     <div>
       <Header />
-
       <section className="register-section">
         <motion.div
           className="register-box"
@@ -36,9 +54,16 @@ export default function Register() {
           <form onSubmit={handleSubmit}>
             <input
               type="text"
-              placeholder="Nom complet"
-              value={fullname}
-              onChange={(e) => setFullname(e.target.value)}
+              placeholder="Prénom"
+              value={prenom}
+              onChange={(e) => setPrenom(e.target.value)}
+              required
+            />
+            <input
+              type="text"
+              placeholder="Nom"
+              value={nom}
+              onChange={(e) => setNom(e.target.value)}
               required
             />
             <input
@@ -48,6 +73,21 @@ export default function Register() {
               onChange={(e) => setEmail(e.target.value)}
               required
             />
+            <input
+              type="text"
+              placeholder="Téléphone"
+              value={tele}
+              onChange={(e) => setTele(e.target.value)}
+              required
+            />
+            <input
+              type="text"
+              placeholder="CIN"
+              value={cin}
+              onChange={(e) => setCin(e.target.value)}
+              required
+            />
+
             <input
               type="password"
               placeholder="Mot de passe"
@@ -63,6 +103,8 @@ export default function Register() {
               required
             />
             <button type="submit">S'inscrire</button>
+
+            {errorMsg && <p style={{ color: 'red' }}>{errorMsg}</p>}
           </form>
 
           <p className="already-account">
@@ -70,7 +112,6 @@ export default function Register() {
           </p>
         </motion.div>
       </section>
-
       <Footer />
     </div>
   );
