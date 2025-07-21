@@ -33,4 +33,4 @@ build/
 .vscode/
 
 ##fichier de liaison avec la base de données
-\src\main\resources\application.propreties-local
+\src\main\resources\application-local.properties
