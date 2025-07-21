@@ -57,33 +57,35 @@ export default function Home() {
 
       {/* PRESENTATION */}
       <section className="features-section" id="presentation">
-        <motion.div className="feature-card" whileHover={{ scale: 1.05 }}>
-          <FaCalendarCheck size={50} color="#6c63ff" />
-          <h3>Rendez-vous en ligne</h3>
-          <p>Réservez vos créneaux sans appels, en autonomie.</p>
-        </motion.div>
 
+        {/* CARTE 1 : Rendez-vous en ligne */}
         <motion.div className="feature-card" whileHover={{ scale: 1.05 }}>
-          <FaUserFriends size={50} color="#27ae60" />
-          <h3>Suivi des visiteurs</h3>
-          <p>Historique, QR code, badge, tout est automatisé.</p>
-        </motion.div>
-
-        <motion.div className="feature-card" whileHover={{ scale: 1.05 }}>
-          <Link 
-           to="/admin/login" 
-           className="feature-card-link" 
-           style={{ 
-           textDecoration: 'none', 
-           color: 'inherit', 
-            display: 'block' 
-            }}
-             >
-             <FaUserShield size={50} color="#f39c12" />
-              <h3>Espace administrateur</h3>
-             <p>Gérez employés, utilisateurs et statistiques.</p>
+          <Link to="/login" className="feature-card-link">
+            <FaCalendarCheck size={50} color="#6c63ff" />
+            <h3>Rendez-vous en ligne</h3>
+            <p>Réservez vos créneaux sans appels, en autonomie.</p>
           </Link>
         </motion.div>
+
+        {/* CARTE 2 : Suivi des visiteurs */}
+        <motion.div className="feature-card" whileHover={{ scale: 1.05 }}>
+          <Link to="/login" className="feature-card-link">
+            <FaUserFriends size={50} color="#27ae60" />
+            <h3>Suivi des visiteurs</h3>
+            <p>Historique, QR code, badge, tout est automatisé.</p>
+          </Link>
+        </motion.div>
+
+        {/* CARTE 3 : Espace administrateur */}
+        <motion.div className="feature-card" whileHover={{ scale: 1.05 }}>
+          {/* Votre Link existant est presque bon, mais on va le simplifier */}
+          <Link to="/login" className="feature-card-link">
+            <FaUserShield size={50} color="#f39c12" />
+            <h3>Espace administrateur</h3>
+            <p>Gérez employés, utilisateurs et statistiques.</p>
+          </Link>
+        </motion.div>
+
       </section>
 
       {/* ACTIVITÉS */}
