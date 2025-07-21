@@ -1,9 +1,14 @@
 .layout-container {
   display: flex;
-  min-height: 100vh;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
 .layout-main-content {
-  flex-grow: 1;
-  padding: 20px;
+  flex: 1;
+  padding: 30px;
+  background-color: #f4f4f8;
+  overflow-y: auto;
 }

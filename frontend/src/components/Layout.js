@@ -1,6 +1,7 @@
+// src/components/Layout.js
 import React from 'react';
 import Sidebar from './Sidebar';
-import './Layout.css'; // pour les styles du layout
+import './Layout.css';
 
 export default function Layout({ children }) {
   return (

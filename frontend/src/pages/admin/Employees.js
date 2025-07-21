@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { saveAs } from 'file-saver';
 import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import 'jspdf-autotable';
 import './Employees.css';
 
@@ -78,17 +79,20 @@ export default function Employees() {
     saveAs(blob, 'employes.csv');
   };
 
-  const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.text('Liste des employés', 20, 10);
-    const rows = employees.map(emp => [emp.id, emp.nom, emp.email, emp.departement, emp.telephone]);
-    doc.autoTable({
-      head: [['ID', 'Nom', 'Email', 'Département', 'Téléphone']],
-      body: rows,
-      startY: 20,
-    });
-    doc.save('employes.pdf');
-  };
+ const exportPDF = () => {
+  const doc = new jsPDF();
+  doc.text('Liste des employés', 20, 10);
+  const rows = employees.map(emp => [emp.id, emp.nom, emp.email, emp.departement, emp.telephone]);
+
+  autoTable(doc, {
+    head: [['ID', 'Nom', 'Email', 'Département', 'Téléphone']],
+    body: rows,
+    startY: 20,
+  });
+
+  doc.save('employes.pdf');
+};
+
 
   return (
     <main className="main-content">

@@ -1,0 +1,123 @@
+/* History.css */
+.admin-dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f6fa;
+}
+
+.main-content {
+  flex-grow: 1;
+  padding: 25px 30px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #2c2c54;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 25px;
+  color: #574fcf;
+  user-select: none;
+}
+
+.visits-table {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 0 15px rgb(87 79 207 / 0.2);
+}
+
+.table-header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 2fr;
+  font-weight: 700;
+  font-size: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #574fcf;
+  color: #574fcf;
+  user-select: none;
+}
+
+.visit-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 2fr;
+  padding: 12px 10px;
+  border-bottom: 1px solid #e0e0e0;
+  cursor: default;
+  color: #333;
+  user-select: none;
+  transition: background-color 0.3s ease;
+}
+
+.visit-row:last-child {
+  border-bottom: none;
+}
+
+.no-visits {
+  margin-top: 20px;
+  font-style: italic;
+  color: #888;
+  user-select: none;
+}
+/* Ajoute ceci à ton fichier History.css */
+
+.search-input {
+  width: 100%;
+  max-width: 400px;
+  padding: 10px 15px;
+  margin-bottom: 20px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1.5px solid #574fcf;
+  outline: none;
+  transition: border-color 0.3s ease;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.search-input:focus {
+  border-color: #4539b0;
+  box-shadow: 0 0 8px #4539b0aa;
+}
+
+/* Reprends aussi les styles existants, par exemple: */
+
+.page-title {
+  color: #574fcf;
+  margin-bottom: 15px;
+  font-weight: 700;
+}
+
+.visits-table {
+  background-color: #f7f7ff;
+  border-radius: 12px;
+  box-shadow: 0 0 20px #ddd;
+  padding: 15px 20px;
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  color: #4539b0;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #574fcf;
+}
+
+.visit-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 10px;
+  border-radius: 8px;
+  margin-top: 8px;
+  cursor: default;
+  user-select: none;
+  background-color: white;
+  box-shadow: 0 0 3px #ccc;
+  transition: background-color 0.3s ease;
+}
+
+.no-visits {
+  font-style: italic;
+  color: #999;
+  margin-top: 20px;
+}

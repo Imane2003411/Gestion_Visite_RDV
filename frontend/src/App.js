@@ -9,6 +9,9 @@ import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import Employees from './pages/admin/Employees';
 import Layout from './components/Layout'; 
+import History from './pages/admin/History';
+import Users from './pages/admin/Users';
+
 
 
 function App() {
@@ -22,22 +25,11 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/admin/login" element={<AdminLogin />} />
 
-        <Route
-          path="/admin/dashboard"
-          element={
-            <Layout>
-              <AdminDashboard />
-            </Layout>
-          }
-        />
-        <Route
-          path="/admin/employees"
-          element={
-            <Layout>
-              <Employees />
-            </Layout>
-          }
-        />
+        <Route path="/admin/dashboard" element={ <Layout> <AdminDashboard /></Layout>}/>
+        <Route path="/admin/employees" element={<Layout><Employees /></Layout>}/>
+        <Route path="/admin/history" element={<Layout><History /></Layout>} />
+        <Route path="/admin/users" element={<Layout><Users /></Layout>} />
+
 
       </Routes>
     </BrowserRouter>
