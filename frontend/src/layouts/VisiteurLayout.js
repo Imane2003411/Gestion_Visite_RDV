@@ -36,7 +36,7 @@ const VisiteurLayout = () => {
             <CssBaseline />
             <AppBar
                 position="fixed"
-                sx={{ width: `calc(100% - ${drawerWidth}px)`, ml: `${drawerWidth}px`, backgroundColor: '#574fcf' }}
+                sx={{ width: `calc(100% - ${drawerWidth}px)`, ml: `${drawerWidth}px`, backgroundColor: '#726DFF' }}
             >
                 <Toolbar>
                     <Typography variant="h6" noWrap component="div">
@@ -62,7 +62,7 @@ const VisiteurLayout = () => {
                 <Toolbar sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
                     <Typography variant="h5" sx={{ fontWeight: 'bold' }}>
                         VISIT
-                        <Box component="span" sx={{ color: '#574fcf', ml: '4px' }}>
+                        <Box component="span" sx={{ color: '#726DFF', ml: '4px' }}>
                             US
                         </Box>
                     </Typography>
@@ -83,26 +83,26 @@ const VisiteurLayout = () => {
                                             py: 1.5,
                                             transition: 'all 0.3s ease',
                                             boxShadow: isActive ? '0 4px 12px rgba(156, 39, 176, 0.4)' : '0 2px 6px rgba(0,0,0,0.08)',
-                                            backgroundColor: isActive ? '#574fcf' : 'white',
+                                            backgroundColor: isActive ? '#726DFF' : 'white',
                                             color: isActive ? 'white' : 'inherit',
 
                                             '&:hover': {
                                                 transform: 'translateY(-2px)',
                                                 boxShadow: '0 8px 16px rgba(156, 39, 176, 0.3)',
-                                                backgroundColor: isActive ? '#574fcf' : '#f8f9fa',
+                                                backgroundColor: isActive ? '#726DFF' : '#f8f9fa',
                                             },
                                             // Applique le style actif directement sans attendre le hover
                                             '&.Mui-selected': {
-                                                backgroundColor: '#574fcf',
+                                                backgroundColor: '#726DFF',
                                                 color: 'white',
                                                 '&:hover': {
-                                                    backgroundColor: '#574fcf',
+                                                    backgroundColor: '#726DFF',
                                                 }
                                             }
                                         }}
                                     >
                                         <ListItemIcon sx={{
-                                            color: isActive ? 'white' : '#574fcf',
+                                            color: isActive ? 'white' : '#726DFF',
                                             minWidth: '40px'
                                         }}>
                                             {item.icon}
@@ -136,10 +136,10 @@ const VisiteurLayout = () => {
                                     },
                                 }}
                             >
-                                <ListItemIcon sx={{ color: 'error.main', minWidth: '40px' }}>
+                                <ListItemIcon sx={{ color: '#726DFF', minWidth: '40px' }}>
                                     <LogoutIcon />
                                 </ListItemIcon>
-                                <ListItemText primary="Déconnexion" primaryTypographyProps={{ fontWeight: 'bold' }} />
+                                <ListItemText primary="Déconnexion" sx={{ color: '#726DFF' }} primaryTypographyProps={{ fontWeight: 'bold' }} />
                             </ListItemButton>
                         </ListItem>
                     </List>

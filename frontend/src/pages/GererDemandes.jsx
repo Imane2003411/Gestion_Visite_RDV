@@ -3,7 +3,7 @@ import axiosInstance from '../api/axiosConfig';
 import {
     Box, Typography, Paper, Chip, Tooltip, IconButton,
     Dialog, DialogTitle, DialogContent, DialogActions,
-    Button, TextField, CircularProgress, Alert
+    Button, TextField, Alert
 } from '@mui/material';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import { frFR } from '@mui/x-data-grid/locales';
@@ -34,23 +34,21 @@ const GererDemandes = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [selectedRdv, setSelectedRdv] = useState(null);
-
-    // États pour la modale de refus
     const [openRefusDialog, setOpenRefusDialog] = useState(false);
     const [motifRefus, setMotifRefus] = useState('');
-
-    // États pour la modale de report
     const [openReportDialog, setOpenReportDialog] = useState(false);
-    const [reportData, setReportData] = useState({
-        nouvelleDateHeure: null,
-        motif: '',
-    });
+    const [reportData, setReportData] = useState({ nouvelleDateHeure: null, motif: '' });
 
     const fetchDemandes = async () => {
         setLoading(true);
         try {
             const response = await axiosInstance.get('/employee/demandes');
-            setDemandes(response.data);
+            const formattedDemandes = response.data.map(demande => ({
+                ...demande,
+                // On convertit la chaîne ISO de l'API en objet Date JavaScript natif.
+                dateHeure: new Date(demande.dateHeure),
+            }));
+            setDemandes(formattedDemandes);
         } catch (err) {
             setError('Impossible de charger les demandes.');
         } finally {
@@ -65,7 +63,6 @@ const GererDemandes = () => {
     const handleAction = async (action, rdv) => {
         setSelectedRdv(rdv);
         setError('');
-
         if (action === 'refuser') {
             setMotifRefus('');
             setOpenRefusDialog(true);
@@ -76,7 +73,7 @@ const GererDemandes = () => {
             if (window.confirm(`Êtes-vous sûr de vouloir valider le RDV de ${rdv.visiteurNomComplet} ?`)) {
                 try {
                     await axiosInstance.post(`/employee/demandes/${rdv.id}/valider`);
-                    fetchDemandes(); // Rafraîchit la liste
+                    fetchDemandes();
                 } catch (err) {
                     setError('Erreur lors de la validation.');
                 }
@@ -103,7 +100,6 @@ const GererDemandes = () => {
             setError("Veuillez choisir une nouvelle date et saisir un motif.");
             return;
         }
-
         try {
             await axiosInstance.post(`/employee/demandes/${selectedRdv.id}/reporter`, {
                 nouvelleDateHeure: reportData.nouvelleDateHeure.toISOString(),
@@ -126,7 +122,10 @@ const GererDemandes = () => {
             headerName: 'Date et Heure',
             width: 200,
             type: 'dateTime',
-            valueFormatter: (params) => dayjs(params.value).locale('fr').format('ddd D MMM YYYY à HH:mm'),
+            renderCell: (params) => {
+                if (!params.value || !dayjs(params.value).isValid()) return "";
+                return dayjs(params.value).locale('fr').format('ddd D MMM YYYY à HH:mm');
+            }
         },
         {
             field: 'statut',
@@ -160,7 +159,7 @@ const GererDemandes = () => {
 
     return (
         <Paper sx={{ p: 3, height: '85vh', width: '100%', borderRadius: '16px', boxShadow: 3 }}>
-            <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 'bold' }}>
+            <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 'bold', color: '#726DFF' }}>
                 Gestion des Demandes de Rendez-vous
             </Typography>
             {error && <Alert severity="error" onClose={() => setError('')} sx={{ mb: 2 }}>{error}</Alert>}

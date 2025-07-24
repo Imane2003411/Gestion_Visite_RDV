@@ -22,6 +22,7 @@ import java.util.Arrays;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
+
     private final JwtAuthenticationFilter jwtAuthFilter;
     private final AuthenticationProvider authenticationProvider;
 
@@ -31,22 +32,25 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .authorizeHttpRequests(auth -> auth
-                // routes publiques (accessibles sans authentification)
-                .requestMatchers("/api/auth/**").permitAll() // Pour le login et le register
-                .requestMatchers(HttpMethod.GET, "/api/services").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/rendezvous/creneaux").permitAll() 
+                // --- Routes publiques ---
+                .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/public/**").permitAll()
-                // --- Routes protégées pour les VISITEURS ---
-                .requestMatchers(HttpMethod.POST, "/api/rendezvous").hasAuthority("ROLE_VISITEUR")
+                .requestMatchers(HttpMethod.GET, "/api/services").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/rendezvous/creneaux").permitAll()
+
+                // --- Routes VISITEUR ---
+                // C'est cette règle qui va maintenant protéger votre endpoint
+                .requestMatchers(HttpMethod.POST, "/api/rendezvous").hasAuthority("ROLE_VISITEUR") 
                 .requestMatchers("/api/dashboard/visiteur").hasAuthority("ROLE_VISITEUR")
-                .requestMatchers("/api/mes-rendez-vous/**").hasAuthority("ROLE_VISITEUR") 
+                .requestMatchers("/api/mes-rdv/**").hasAuthority("ROLE_VISITEUR") 
                 
-                // --- Routes protégées pour les EMPLOYES 
-                // .requestMatchers("/api/employee/demandes").hasAuthority("ROLE_EMPLOYE")
-                 .requestMatchers("/api/employee/planning").hasAuthority("ROLE_EMPLOYE")
-                
+                // --- Routes EMPLOYÉ ---
+                .requestMatchers("/api/employee/**").hasAuthority("ROLE_EMPLOYE")
+             // On autorise les employés à télécharger les fichiers
+                .requestMatchers("/api/files/download/**").hasAuthority("ROLE_EMPLOYE")
+                // --- Routes PARTAGÉES ---
                 .requestMatchers("/api/profil/**").hasAnyAuthority("ROLE_VISITEUR", "ROLE_EMPLOYE")
-                // Toute autre requête non spécifiée ci-dessus nécessite une authentification
+                
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

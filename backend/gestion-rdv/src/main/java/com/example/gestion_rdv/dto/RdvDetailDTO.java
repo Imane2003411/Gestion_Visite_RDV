@@ -7,4 +7,5 @@ public class RdvDetailDTO {
     private String visiteurNomComplet;
     private String sujet;
     private String statut;
+    private String cheminFichier;
 }

@@ -5,12 +5,20 @@ import { Bar, Doughnut } from 'react-chartjs-2';
 import axiosInstance from '../api/axiosConfig';
 import { useAuth } from '../context/AuthContext';
 
-// Icônes
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import TodayIcon from '@mui/icons-material/Today';
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Title, Tooltip, Legend);
+
+const statusConfig = {
+    EN_ATTENTE: { label: 'En attente', color: '#ff9800' }, // Orange
+    VALIDE: { label: 'Validé', color: '#4caf50' },   // Vert
+    REFUSE: { label: 'Refusé', color: '#f44336' },   // Rouge
+    REPORTE: { label: 'Reporté', color: '#2196f3' },   // Bleu
+    TERMINE: { label: 'Terminé', color: '#9e9e9e' },   // Gris
+};
+// ----------------------------------------------------
 
 const StatCard = ({ title, value, icon, bgColor }) => (
     <Card sx={{ display: 'flex', p: 2, borderRadius: '16px', color: 'white', backgroundColor: bgColor, boxShadow: 3 }}>
@@ -47,12 +55,26 @@ const EmployeeDashboard = () => {
 
         const barData = {
             labels: Object.keys(data.chargeHebdomadaire || {}),
-            datasets: [{ label: 'Nombre de RDV', data: Object.values(data.chargeHebdomadaire || {}), backgroundColor: 'rgba(63, 81, 181, 0.6)' }]
+            datasets: [{
+                label: 'Nombre de RDV',
+                data: Object.values(data.chargeHebdomadaire || {}),
+                backgroundColor: 'rgba(63, 81, 181, 0.6)',
+                borderRadius: 4
+            }]
         };
 
+        const doughnutLabels = Object.keys(data.repartitionStatuts || {}).map(key => statusConfig[key]?.label || key);
+        const doughnutValues = Object.values(data.repartitionStatuts || {});
+        const doughnutColors = Object.keys(data.repartitionStatuts || {}).map(key => statusConfig[key]?.color || '#cccccc');
+
         const doughnutData = {
-            labels: Object.keys(data.repartitionStatuts || {}),
-            datasets: [{ data: Object.values(data.repartitionStatuts || {}), backgroundColor: ['#FFC107', '#2196F3', '#4CAF50', '#F44336'] }]
+            labels: doughnutLabels,
+            datasets: [{
+                data: doughnutValues,
+                backgroundColor: doughnutColors,
+                borderColor: '#fff',
+                borderWidth: 2,
+            }]
         };
 
         return { barData, doughnutData };

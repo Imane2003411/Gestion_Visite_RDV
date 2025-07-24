@@ -16,15 +16,13 @@ import PersonIcon from '@mui/icons-material/Person';
 
 dayjs.locale('fr');
 
-// --- NOTRE NOUVELLE PALETTE DE COULEURS ---
 const colorPalette = {
-    dark: '#a33e8b',   // Violet foncé pour les titres/icônes
-    main: '#c766b2',   // Couleur principale pour les accents
-    light: '#e094d1',  // Plus clair pour les puces
-    lightest: '#f5c6ea', // Très clair pour les fonds
-    bg: '#fdf6fb'      // Couleur de fond pour la page
+    dark: '#303f9f',   // Bleu indigo foncé
+    main: '#3f51b5',   // Couleur principale
+    light: '#7986cb',
+    lightest: '#e8eaf6',
+    bg: '#f4f6f8'      // Fond de page neutre
 };
-// ----------------------------------------
 
 const ConsulterPlanning = () => {
     // ---- STATES (ÉTATS) ----

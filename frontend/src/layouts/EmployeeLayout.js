@@ -10,6 +10,7 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import EditCalendarIcon from '@mui/icons-material/EditCalendar';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import LogoutIcon from '@mui/icons-material/Logout';
+import SummarizeIcon from '@mui/icons-material/Summarize';
 
 const drawerWidth = 280;
 
@@ -18,6 +19,7 @@ const menuItems = [
     { text: 'Gérer les demandes', icon: <PlaylistAddCheckIcon />, path: '/employee/demandes' },
     { text: 'Mon Planning', icon: <CalendarMonthIcon />, path: '/employee/planning' },
     { text: 'Modifier mon Agenda', icon: <EditCalendarIcon />, path: '/employee/agenda' },
+    { text: 'Ajouter un rapport de rendez-vous', icon: <SummarizeIcon />, path: '/employee/rapport' },
     { text: 'Gérer mon profil', icon: <AccountCircleIcon />, path: '/employee/profil' },
 ];
 
@@ -34,7 +36,7 @@ const EmployeeLayout = () => {
     return (
         <Box sx={{ display: 'flex' }}>
             <CssBaseline />
-            <AppBar position="fixed" sx={{ width: `calc(100% - ${drawerWidth}px)`, ml: `${drawerWidth}px`, backgroundColor: '#3f51b5' /* Bleu indigo pour l'employé */ }}>
+            <AppBar position="fixed" sx={{ width: `calc(100% - ${drawerWidth}px)`, ml: `${drawerWidth}px`, backgroundColor: '#726DFF' }}>
                 <Toolbar>
                     <Typography variant="h6" noWrap component="div">Espace Employé - Agence Urbaine de Fès</Typography>
                 </Toolbar>
@@ -49,7 +51,10 @@ const EmployeeLayout = () => {
                 }}
             >
                 <Toolbar sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
-                    <Typography variant="h5" sx={{ fontWeight: 'bold' }}>VISIT<Box component="span" sx={{ color: '#3f51b5', ml: '4px' }}>US</Box></Typography>
+                    <Typography variant="h5" sx={{ fontWeight: 'bold' }}>
+                        VISIT<Box component="span" sx={{ color: '#726DFF', ml: '4px' }}>
+                            US</Box>
+                    </Typography>
                 </Toolbar>
                 <Box sx={{ p: 2 }}>
                     <List>
@@ -63,17 +68,17 @@ const EmployeeLayout = () => {
                                             borderRadius: '12px', py: 1.5,
                                             transition: 'all 0.3s ease',
                                             boxShadow: isActive ? '0 4px 12px rgba(63, 81, 181, 0.4)' : '0 2px 6px rgba(0,0,0,0.08)',
-                                            backgroundColor: isActive ? '#3f51b5' : 'white',
+                                            backgroundColor: isActive ? '#726DFF' : 'white',
                                             color: isActive ? 'white' : 'inherit',
                                             '&:hover': {
                                                 transform: 'translateY(-2px)',
                                                 boxShadow: '0 8px 16px rgba(63, 81, 181, 0.3)',
-                                                backgroundColor: isActive ? '#3f51b5' : '#f8f9fa',
+                                                backgroundColor: isActive ? '#726DFF' : '#f8f9fa',
                                             },
-                                            '&.Mui-selected': { backgroundColor: '#3f51b5', color: 'white', '&:hover': { backgroundColor: '#303f9f' } }
+                                            '&.Mui-selected': { backgroundColor: '#726DFF', color: 'white', '&:hover': { backgroundColor: '#726DFF' } }
                                         }}
                                     >
-                                        <ListItemIcon sx={{ color: isActive ? 'white' : '#3f51b5', minWidth: '40px' }}>{item.icon}</ListItemIcon>
+                                        <ListItemIcon sx={{ color: isActive ? 'white' : '#726DFF', minWidth: '40px' }}>{item.icon}</ListItemIcon>
                                         <ListItemText primary={item.text} primaryTypographyProps={{ fontWeight: isActive ? 'bold' : 'normal' }} />
                                     </ListItemButton>
                                 </ListItem>
@@ -101,10 +106,10 @@ const EmployeeLayout = () => {
                                     },
                                 }}
                             >
-                                <ListItemIcon sx={{ color: 'error.main', minWidth: '40px' }}>
+                                <ListItemIcon sx={{ color: '#726DFF', minWidth: '40px' }}>
                                     <LogoutIcon />
                                 </ListItemIcon>
-                                <ListItemText primary="Déconnexion" primaryTypographyProps={{ fontWeight: 'bold' }} />
+                                <ListItemText primary="Déconnexion" sx={{ color: '#726DFF' }} primaryTypographyProps={{ fontWeight: 'bold' }} />
                             </ListItemButton>
                         </ListItem>
                     </List>

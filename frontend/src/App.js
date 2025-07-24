@@ -27,12 +27,14 @@ import EmployeeDashboard from './pages/EmployeeDashboard';
 import GererDemandes from './pages/GererDemandes';
 import MonPlanning from './pages/MonPlanning';
 import ModifierAgenda from './pages/ModifierAgenda';
+import RapportRDV from './pages/RapportRDV';
 import EmployeeProfile from './pages/EmployeeProfile';
 
 // Imports pages admin
 import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import Employees from './pages/admin/Employees';
+
 
 import { AuthProvider } from './context/AuthContext';
 import RequireAuth from './components/RequireAuth';
@@ -75,10 +77,11 @@ function App() {
               <Route path="demandes" element={<GererDemandes />} />
               <Route path="planning" element={<MonPlanning />} />
               <Route path="agenda" element={<ModifierAgenda />} />
+              <Route path="rapport" element={<RapportRDV />} />
               <Route path="profil" element={<EmployeeProfile />} />
+
             </Route>
           </Route>
-
           {/* === Route 404 === */}
           <Route path="*" element={<Typography variant="h2">404: Page non trouvée</Typography>} />
         </Routes>
