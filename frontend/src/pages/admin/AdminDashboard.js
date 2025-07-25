@@ -1,10 +1,44 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import axios from 'axios'; // <-- Ajouté
 import './AdminDashboard.css';
 
 export default function AdminDashboard() {
   const [activeMenu, setActiveMenu] = useState('dashboard');
 
+  // -------------- États dynamiques ----------------
+  const [employeeCount, setEmployeeCount] = useState(0);
+  const [todayVisits, setTodayVisits] = useState(0);
+  const [satisfactionRate, setSatisfactionRate] = useState(0);
+  const [waitingTime, setWaitingTime] = useState(0);
+  const [recentVisits, setRecentVisits] = useState([]);
+
+  // -------------- useEffect pour charger les données --------------
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        const [empRes, visitRes, satRes, waitRes, recentRes] = await Promise.all([
+          axios.get('http://localhost:8083/api/dashboard/employees/count'),
+          axios.get('http://localhost:8083/api/dashboard/visits/today'),
+          axios.get('http://localhost:8083/api/dashboard/satisfaction'),
+          axios.get('http://localhost:8083/api/dashboard/waiting-time'),
+          axios.get('http://localhost:8083/api/dashboard/visits/recent'),
+        ]);
+
+        setEmployeeCount(empRes.data);
+        setTodayVisits(visitRes.data);
+        setSatisfactionRate(satRes.data);
+        setWaitingTime(waitRes.data);
+        setRecentVisits(recentRes.data);
+      } catch (error) {
+        console.error('Erreur lors de la récupération des données du dashboard', error);
+      }
+    };
+
+    fetchDashboardData();
+  }, []);
+
+  // -------------------- rendu -------------------------
   const renderContent = () => {
     switch (activeMenu) {
       case 'dashboard':
@@ -17,10 +51,10 @@ export default function AdminDashboard() {
           >
             <div className="dashboard-cards">
               {[
-                { title: '👥 Employés', value: '58 enregistrés' },
-                { title: '📋 Visiteurs aujourd’hui', value: '24 visites' },
-                { title: '📊 Satisfaction', value: '98%' },
-                { title: '🕒 Temps d’attente', value: '4 min' },
+                { title: '👥 Employés', value: `${employeeCount} enregistrés` },
+                { title: '📋 Visiteurs aujourd’hui', value: `${todayVisits} visites` },
+                { title: '📊 Satisfaction', value: `${satisfactionRate}%` },
+                { title: '🕒 Temps d’attente', value: `${waitingTime} min` },
               ].map(({ title, value }, idx) => (
                 <motion.div
                   key={idx}
@@ -56,15 +90,31 @@ export default function AdminDashboard() {
             </section>
 
             <section className="recent-visits">
-              <h3>Dernières visites</h3>
-              <ul>
-                <li><span>Ali Benali</span><span>09/07/2025</span><span>→ Mme Yassine</span></li>
-                <li><span>Fatima Zahra</span><span>09/07/2025</span><span>→ M. Karim</span></li>
-                <li><span>Mohamed B.</span><span>08/07/2025</span><span>→ Mme Souad</span></li>
-                <li><span>Youssef A.</span><span>08/07/2025</span><span>→ M. Reda</span></li>
-                <li><span>Salma D.</span><span>07/07/2025</span><span>→ M. Hicham</span></li>
-              </ul>
+             <h3>Dernières visites</h3>
+             {recentVisits.length === 0 ? (
+             <p>Aucune visite récente</p>
+             ) : (
+             <table className="recent-visits-table">
+                <thead>
+                  <tr>
+                   <th>Nom du visiteur</th>
+                   <th>Date de visite</th>
+                   <th>Personne visitée</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentVisits.map((visit, index) => (
+                  <tr key={index}>
+                   <td>{visit.visitorName}</td>
+                   <td>{new Date(visit.visitDate).toLocaleString()}</td>
+                   <td>{visit.visitedPerson}</td>
+                  </tr>
+                  ))}
+                </tbody>
+             </table>
+                )}
             </section>
+
           </motion.div>
         );
 

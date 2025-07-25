@@ -36,6 +36,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/services").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/rendezvous/creneaux").permitAll() 
                 .requestMatchers("/api/public/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/contact").permitAll() 
                 // --- Routes protégées pour les VISITEURS ---
                 .requestMatchers(HttpMethod.POST, "/api/rendezvous").hasAuthority("ROLE_VISITEUR")
                 .requestMatchers("/api/dashboard/visiteur").hasAuthority("ROLE_VISITEUR")
@@ -46,6 +47,7 @@ public class SecurityConfig {
                  .requestMatchers("/api/employee/planning").hasAuthority("ROLE_EMPLOYE")
                 
                 .requestMatchers("/api/profil/**").hasAnyAuthority("ROLE_VISITEUR", "ROLE_EMPLOYE")
+                
                 // Toute autre requête non spécifiée ci-dessus nécessite une authentification
                 .anyRequest().authenticated()
             )

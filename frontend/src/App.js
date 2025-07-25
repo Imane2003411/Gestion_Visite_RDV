@@ -33,6 +33,10 @@ import EmployeeProfile from './pages/EmployeeProfile';
 import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import Employees from './pages/admin/Employees';
+import History from './pages/admin/History';
+import Users from './pages/admin/Users';
+
+
 
 import { AuthProvider } from './context/AuthContext';
 import RequireAuth from './components/RequireAuth';
@@ -54,6 +58,8 @@ function App() {
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin/dashboard" element={<Layout><AdminDashboard /></Layout>} />
             <Route path="/admin/employees" element={<Layout><Employees /></Layout>} />
+            <Route path="/admin/history" element={<Layout><History /></Layout>} />
+            <Route path="/admin/users" element={<Layout><Users /></Layout>} />
           </Route>
 
           {/* === Routes visiteur protégées === */}
