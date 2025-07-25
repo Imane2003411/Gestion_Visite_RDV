@@ -4,6 +4,7 @@ package com.example.gestion_rdv.service;
 import com.example.gestion_rdv.dto.DemandeRDVDTO;
 import com.example.gestion_rdv.dto.MonPlanningDTO;
 import com.example.gestion_rdv.dto.RdvDetailDTO;
+import com.example.gestion_rdv.dto.RdvPourRapportDTO;
 import com.example.gestion_rdv.dto.ReportRdvRequestDTO;
 import com.example.gestion_rdv.model.Employee;
 import com.example.gestion_rdv.model.RDV;
@@ -41,7 +42,7 @@ public class DemandeService {
      * Récupère toutes les demandes de rendez-vous assignées à un employé spécifique.
      */
     public List<DemandeRDVDTO> getDemandesPourEmploye(Employee employe) {
-        return rdvRepository.findByEmployeeIdUtilisateurOrderByDateDesc(employe.getIdUtilisateur())
+        return rdvRepository.findDemandesForEmployeeWithDetails(employe.getIdUtilisateur())
             .stream()
             .map(this::mapToDemandeDTO)
             .collect(Collectors.toList());
@@ -169,20 +170,21 @@ public class DemandeService {
         LocalDateTime startOfDay = now.toLocalDate().atStartOfDay();
         LocalDateTime endOfWeek = startOfDay.plusDays(7);
 
-        // Récupère tous les RDV de la semaine
-        List<RDV> rdvsDeLaSemaine = rdvRepository.findByEmployeeIdUtilisateurAndDateBetweenOrderByDateAsc(employeeId, startOfDay, endOfWeek);
+        List<RDV> rdvsDeLaSemaine = rdvRepository
+                .findByEmployeeIdUtilisateurAndStatutAndDateBetweenOrderByDateAsc(
+                    employeeId, 
+                    StatutRDV.VALIDE,
+                    startOfDay, 
+                    endOfWeek
+                );
 
-        // Compte les RDV pour aujourd'hui
-        long rdvAujourdhui = rdvsDeLaSemaine.stream()
-                .filter(rdv -> rdv.getDate().toLocalDate().isEqual(startOfDay.toLocalDate()))
-                .count();
+        long rdvAujourdhui = rdvsDeLaSemaine.stream().filter(rdv -> rdv.getDate().toLocalDate().isEqual(startOfDay.toLocalDate())).count();
 
-        // Groupe les RDV par jour
         Map<String, List<RdvDetailDTO>> planningHebdomadaire = rdvsDeLaSemaine.stream()
-                .collect(Collectors.groupingBy(
-                    rdv -> rdv.getDate().toLocalDate().format(DateTimeFormatter.ofPattern("eeee d MMMM yyyy", Locale.FRENCH)),
-                    Collectors.mapping(this::mapToRdvDetailDTO, Collectors.toList())
-                ));
+            .collect(Collectors.groupingBy(
+                rdv -> rdv.getDate().toLocalDate().format(DateTimeFormatter.ofPattern("eeee d MMMM yyyy", Locale.FRENCH)),
+                Collectors.mapping(this::mapToRdvDetailDTO, Collectors.toList())
+            ));
         
         return MonPlanningDTO.builder()
                 .rdvAujourdhui(rdvAujourdhui)
@@ -198,7 +200,54 @@ public class DemandeService {
                 .visiteurNomComplet(rdv.getVisiteur().getPrenom() + " " + rdv.getVisiteur().getNom())
                 .sujet(rdv.getObjet())
                 .statut(rdv.getStatut().name())
+                .cheminFichier(rdv.getCheminFichier())
                 .build();
     }
     
+    
+    public List<RdvPourRapportDTO> getRdvsPourRapport(Employee employe) {
+        return rdvRepository.findPastAppointmentsForReport(employe.getIdUtilisateur())
+                .stream()
+                .map(this::mapToRdvPourRapportDTO) 
+                .collect(Collectors.toList());
+    }
+    private RdvPourRapportDTO mapToRdvPourRapportDTO(RDV rdv) {
+        return RdvPourRapportDTO.builder()
+            .id(rdv.getIdRDV())
+            .date(rdv.getDate())
+            .visiteurNomComplet(rdv.getVisiteur().getPrenom() + " " + rdv.getVisiteur().getNom())
+            .sujet(rdv.getObjet())
+            .compteRendu(rdv.getCompteRendu()) 
+            .build();
+    }
+    public RDV ajouterCompteRendu(Long rdvId, String compteRendu) {
+        RDV rdv = rdvRepository.findById(rdvId)
+            .orElseThrow(() -> new EntityNotFoundException("RDV non trouvé"));
+        
+        // On vérifie que le RDV était bien validé et est passé
+        if (rdv.getStatut() != StatutRDV.VALIDE || rdv.getDate().isAfter(LocalDateTime.now())) {
+            throw new IllegalStateException("Impossible d'ajouter un rapport à ce rendez-vous.");
+        }
+
+        rdv.setCompteRendu(compteRendu);
+        rdv.setStatut(StatutRDV.TERMINE); // Mise à jour du statut
+        
+        RDV savedRdv = rdvRepository.save(rdv);
+        
+        return savedRdv;
+        }
+    
+    public RDV modifierCompteRendu(Long rdvId, String nouveauCompteRendu) {
+        RDV rdv = rdvRepository.findById(rdvId)
+                .orElseThrow(() -> new EntityNotFoundException("RDV non trouvé avec l'ID: " + rdvId));
+
+        // On vérifie que le RDV est bien terminé pour pouvoir modifier le rapport
+        if (rdv.getStatut() != StatutRDV.TERMINE) {
+            throw new IllegalStateException("Impossible de modifier le rapport d'un rendez-vous non terminé.");
+        }
+
+        rdv.setCompteRendu(nouveauCompteRendu);
+        
+        return rdvRepository.save(rdv);
+    }
 }

@@ -20,7 +20,6 @@ import lombok.*;
 @RequestMapping("/api/employee/demandes")
 @CrossOrigin(origins = "http://localhost:3000")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('EMPLOYE')") // Sécurise tout le controller
 public class DemandeController {
 
     private final DemandeService demandeService;

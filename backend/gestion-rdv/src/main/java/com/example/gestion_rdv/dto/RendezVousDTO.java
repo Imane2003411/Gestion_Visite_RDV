@@ -15,4 +15,5 @@ public class RendezVousDTO {
     private String statut;
     private String motifRefus;
     private String motifReport;
+    private String cheminFichier;
 }

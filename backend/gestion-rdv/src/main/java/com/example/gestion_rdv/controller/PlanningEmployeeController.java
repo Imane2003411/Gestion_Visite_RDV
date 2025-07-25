@@ -17,7 +17,6 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/employee/planning")
 @CrossOrigin(origins = "http://localhost:3000")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('EMPLOYE')")
 public class PlanningEmployeeController {
     
     private final DemandeService demandeService;

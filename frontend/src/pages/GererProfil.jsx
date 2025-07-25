@@ -11,10 +11,12 @@ import LockResetIcon from '@mui/icons-material/LockReset';
 import AccountBoxIcon from '@mui/icons-material/AccountBox';
 import BusinessCenterIcon from '@mui/icons-material/BusinessCenter';
 
+
+
 const colorPalette = {
-    dark: '#a33e8b',
-    main: '#c766b2',
-    bg: '#fdf6fb'
+    dark: '#303f9f',   // Bleu indigo foncé
+    main: '#3f51b5',   // Couleur principale
+    bg: '#f4f6f8'      // Fond de page neutre
 };
 
 const stringToColor = (str) => {

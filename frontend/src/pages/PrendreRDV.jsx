@@ -16,35 +16,22 @@ import dayjs from 'dayjs';
 import NotesIcon from '@mui/icons-material/Notes';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import Check from '@mui/icons-material/Check';
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 
-// --- PALETTE DE COULEURS ---
 const colorPalette = {
-    dark: '#a33e8b',
-    main: '#c766b2',
-    light: '#e094d1',
-    lightest: '#f5c6ea',
-    bg: '#fdf6fb'
+    dark: '#303f9f',   // Bleu indigo foncé
+    main: '#3f51b5',   // Couleur principale
+    light: '#7986cb',
+    lightest: '#e8eaf6',
+    bg: '#f4f6f8'      // Fond de page neutre
 };
-// ----------------------------
 
-// --- Composant stylisé pour les icônes du Stepper ---
 const CustomStepIconRoot = styled('div')(({ theme, ownerState }) => ({
     backgroundColor: theme.palette.mode === 'dark' ? theme.palette.grey[700] : '#ccc',
-    zIndex: 1,
-    color: '#fff',
-    width: 28,
-    height: 28,
-    display: 'flex',
-    borderRadius: '50%',
-    justifyContent: 'center',
-    alignItems: 'center',
-    ...(ownerState.active && {
-        backgroundColor: colorPalette.main,
-        boxShadow: '0 4px 10px 0 rgba(0,0,0,.25)',
-    }),
-    ...(ownerState.completed && {
-        backgroundColor: colorPalette.dark,
-    }),
+    zIndex: 1, color: '#fff', width: 28, height: 28, display: 'flex', borderRadius: '50%',
+    justifyContent: 'center', alignItems: 'center',
+    ...(ownerState.active && { backgroundColor: colorPalette.main, boxShadow: '0 4px 10px 0 rgba(0,0,0,.25)' }),
+    ...(ownerState.completed && { backgroundColor: colorPalette.dark }),
 }));
 
 function CustomStepIcon(props) {
@@ -55,7 +42,6 @@ function CustomStepIcon(props) {
         </CustomStepIconRoot>
     );
 }
-// ----------------------------------------------------
 
 const steps = ['Informations sur le RDV', 'Choix du créneau', 'Confirmation'];
 
@@ -63,6 +49,7 @@ const PrendreRDV = () => {
     const [activeStep, setActiveStep] = useState(0);
     const [services, setServices] = useState([]);
     const [formData, setFormData] = useState({ serviceId: '', sujet: '', date: dayjs(), creneau: '' });
+    const [selectedFile, setSelectedFile] = useState(null);
     const [availableSlots, setAvailableSlots] = useState([]);
     const [loadingServices, setLoadingServices] = useState(true);
     const [loadingSlots, setLoadingSlots] = useState(false);
@@ -98,14 +85,30 @@ const PrendreRDV = () => {
 
     const handleSubmit = async () => {
         setError('');
-        const rdvData = { serviceId: formData.serviceId, sujet: formData.sujet, date: formData.date.format('YYYY-MM-DD'), creneau: formData.creneau };
+        const formDataApi = new FormData();
+
+        const rdvData = {
+            serviceId: formData.serviceId,
+            sujet: formData.sujet,
+            date: formData.date.format('YYYY-MM-DD'),
+            creneau: formData.creneau,
+        };
+        formDataApi.append('rdvData', new Blob([JSON.stringify(rdvData)], { type: 'application/json' }));
+
+        if (selectedFile) {
+            formDataApi.append('file', selectedFile);
+        }
+
         try {
-            const response = await axiosInstance.post('/rendezvous', rdvData);
+            // L'en-tête Content-Type n'est pas nécessaire, axios et le navigateur le gèrent
+            // automatiquement pour les FormData. Le supprimer peut résoudre des problèmes.
+            const response = await axiosInstance.post('/rendezvous', formDataApi);
             if (response.status === 201) {
                 handleNext();
             }
         } catch (err) {
-            setError(err.response?.data?.message || "Une erreur est survenue. Veuillez réessayer.");
+            setError(err.response?.data?.message || "Une erreur est survenue lors de l'envoi. Veuillez réessayer.");
+            console.error(err); // Affichez l'erreur complète dans la console pour déboguer
         }
     };
 
@@ -120,6 +123,17 @@ const PrendreRDV = () => {
     };
     const handleDateChange = (newDate) => { setFormData(prev => ({ ...prev, date: newDate, creneau: '' })); fetchAvailableSlots(formData.serviceId, newDate); };
     const handleSlotSelect = (event, newCreneau) => { if (newCreneau !== null) setFormData(prev => ({ ...prev, creneau: newCreneau })); };
+    const handleFileChange = (event) => {
+        if (event.target.files && event.target.files[0]) {
+            setSelectedFile(event.target.files[0]);
+        }
+    };
+    const resetForm = () => {
+        setActiveStep(0);
+        setFormData({ serviceId: '', sujet: '', date: dayjs(), creneau: '' });
+        setSelectedFile(null);
+        setAvailableSlots([]);
+    };
 
     const getStepContent = (step) => {
         switch (step) {
@@ -128,8 +142,19 @@ const PrendreRDV = () => {
                     <Box sx={{ p: { xs: 1, md: 3 } }}>
                         <Typography variant="h5" gutterBottom sx={{ fontWeight: 500 }}>Dites-nous en plus sur votre demande</Typography>
                         <Grid container spacing={3} sx={{ mt: 1 }}>
-                            <Grid item xs={12}><FormControl fullWidth sx={{ minWidth: 300 }}><InputLabel id="service-select-label">Choisir un service</InputLabel><Select name="serviceId" value={formData.serviceId} label="Choisir un service" onChange={handleFormChange} disabled={loadingServices}>{loadingServices ? (<MenuItem disabled>Chargement...</MenuItem>) : (services.map(s => <MenuItem key={s.id} value={s.id}>{s.nom}</MenuItem>))}</Select></FormControl></Grid>
+                            <Grid item xs={12}><FormControl fullWidth sx={{ minWidth: 300 }} ><InputLabel>Choisir un service</InputLabel><Select name="serviceId" value={formData.serviceId} label="Choisir un service" onChange={handleFormChange} disabled={loadingServices}>{loadingServices ? <MenuItem disabled>Chargement...</MenuItem> : services.map(s => <MenuItem key={s.id} value={s.id}>{s.nom}</MenuItem>)}</Select></FormControl></Grid>
                             <Grid item xs={12}><TextField fullWidth name="sujet" label="Sujet du rendez-vous" value={formData.sujet} onChange={handleFormChange} multiline rows={4} InputProps={{ startAdornment: (<InputAdornment position="start"><NotesIcon color="action" /></InputAdornment>) }} /></Grid>
+                            <Grid item xs={12}>
+                                <Button component="label" variant="outlined" startIcon={<CloudUploadIcon />} fullWidth sx={{ py: 1.5 }}>
+                                    Téléverser un fichier explicatif (optionnel)
+                                    <input type="file" hidden onChange={handleFileChange} />
+                                </Button>
+                                {selectedFile && (
+                                    <Typography variant="body2" sx={{ mt: 1, textAlign: 'center' }} color="text.secondary">
+                                        Fichier sélectionné : {selectedFile.name}
+                                    </Typography>
+                                )}
+                            </Grid>
                         </Grid>
                     </Box>
                 );
@@ -150,7 +175,10 @@ const PrendreRDV = () => {
                         <Typography sx={{ mb: 1 }}><b>Service :</b> {selectedService?.nom || 'N/A'}</Typography>
                         <Typography sx={{ mb: 1 }}><b>Sujet :</b> {formData.sujet}</Typography>
                         <Typography sx={{ mb: 1 }}><b>Date :</b> {formData.date.format('dddd D MMMM YYYY')}</Typography>
-                        <Typography><b>Heure :</b> {formData.creneau}</Typography>
+                        <Typography sx={{ mb: 1 }}><b>Heure :</b> {formData.creneau}</Typography>
+                        {selectedFile && (
+                            <Typography><b>Fichier joint :</b> {selectedFile.name}</Typography>
+                        )}
                     </Box>
                 );
             default:
@@ -171,7 +199,7 @@ const PrendreRDV = () => {
                         <React.Fragment>
                             <Alert severity="success" icon={<CheckCircleIcon fontSize="inherit" />} sx={{ mb: 2 }}>Votre demande a été envoyée avec succès !</Alert>
                             <Typography>Vous pouvez suivre son statut dans la section "Mes demandes de RDV".</Typography>
-                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}><Button variant="contained" sx={{ bgcolor: colorPalette.main, '&:hover': { bgcolor: colorPalette.dark } }} onClick={() => setActiveStep(0)}>Prendre un autre RDV</Button></Box>
+                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}><Button variant="contained" sx={{ bgcolor: colorPalette.main, '&:hover': { bgcolor: colorPalette.dark } }} onClick={resetForm}>Prendre un autre RDV</Button></Box>
                         </React.Fragment>
                     ) : (
                         <React.Fragment>

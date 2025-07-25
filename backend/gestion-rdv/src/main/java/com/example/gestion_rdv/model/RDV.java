@@ -38,4 +38,10 @@ public class RDV {
     
     @Column(name = "motif", columnDefinition = "TEXT", nullable = true)
     private String motif;
+    
+    @Column(name = "chemin_fichier")
+    private String cheminFichier; 
+    
+    @Column(name = "compte_rendu", columnDefinition = "TEXT")
+    private String compteRendu;
 }
