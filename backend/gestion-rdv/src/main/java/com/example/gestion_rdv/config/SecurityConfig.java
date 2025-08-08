@@ -33,20 +33,15 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .authorizeHttpRequests(auth -> auth
                 // --- Routes publiques ---
+            	.requestMatchers(HttpMethod.POST, "/api/dashboard/visits").permitAll()
+            	.requestMatchers("/api/dashboard/**").permitAll() 
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/public/**").permitAll()
-<<<<<<< HEAD
-                .requestMatchers(HttpMethod.POST, "/api/contact").permitAll() 
-                // --- Routes protégées pour les VISITEURS ---
-                .requestMatchers(HttpMethod.POST, "/api/rendezvous").hasAuthority("ROLE_VISITEUR")
-=======
                 .requestMatchers(HttpMethod.GET, "/api/services").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/rendezvous/creneaux").permitAll()
 
                 // --- Routes VISITEUR ---
-                // C'est cette règle qui va maintenant protéger votre endpoint
                 .requestMatchers(HttpMethod.POST, "/api/rendezvous").hasAuthority("ROLE_VISITEUR") 
->>>>>>> c51b9e3d8631225bbdd1801305dc8d6c819a2ca4
                 .requestMatchers("/api/dashboard/visiteur").hasAuthority("ROLE_VISITEUR")
                 .requestMatchers("/api/mes-rdv/**").hasAuthority("ROLE_VISITEUR") 
                 
@@ -57,10 +52,11 @@ public class SecurityConfig {
                 // --- Routes PARTAGÉES ---
                 .requestMatchers("/api/profil/**").hasAnyAuthority("ROLE_VISITEUR", "ROLE_EMPLOYE")
                 
-<<<<<<< HEAD
-                // Toute autre requête non spécifiée ci-dessus nécessite une authentification
-=======
->>>>>>> c51b9e3d8631225bbdd1801305dc8d6c819a2ca4
+                
+                //POUR admin
+                
+                .requestMatchers("/api/employees/**").hasAuthority("ROLE_ADMIN")
+                
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

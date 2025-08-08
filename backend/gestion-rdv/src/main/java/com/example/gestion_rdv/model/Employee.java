@@ -1,5 +1,6 @@
 package com.example.gestion_rdv.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
@@ -15,9 +16,8 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 
 @PrimaryKeyJoinColumn(name = "utilisateur_id")
-public class Employee extends Utilisateur {
-          String poste;
-          String departement;
+public class Employee extends Utilisateur { 
+          
        // Plusieurs employés peuvent appartenir à un service
           @ManyToOne(fetch = FetchType.EAGER) // Au lieu de LAZY (qui est le défaut)
           @JoinColumn(name = "service_id") // Nom de la colonne FK dans la table 'employees'

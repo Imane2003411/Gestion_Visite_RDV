@@ -26,6 +26,8 @@ public abstract class Utilisateur implements UserDetails {
     private String nom;
     @Column(nullable = false)
     private String prenom;
+    
+    private String telephone;
 
     @Column(nullable = false, unique = true)
     private String email;

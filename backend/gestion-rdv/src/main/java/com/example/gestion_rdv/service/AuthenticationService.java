@@ -1,5 +1,7 @@
 package com.example.gestion_rdv.service;
 
+import java.time.LocalDate;
+
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -10,8 +12,10 @@ import com.example.gestion_rdv.auth.LoginRequest;
 import com.example.gestion_rdv.auth.RegisterRequest;
 import com.example.gestion_rdv.model.Role;
 import com.example.gestion_rdv.model.Utilisateur;
+import com.example.gestion_rdv.model.Visit;
 import com.example.gestion_rdv.model.Visiteur;
 import com.example.gestion_rdv.repository.UtilisateurRepository;
+import com.example.gestion_rdv.repository.VisitRepository;
 import com.example.gestion_rdv.repository.VisiteurRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -19,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class AuthenticationService {
+	private final VisitRepository visitRepository;
     private final VisiteurRepository visiteurRepository; // On enregistre des Visiteurs
     private final PasswordEncoder passwordEncoder; //pour crypter le mot de passe BCrypt
     private final JwtService jwtService;
@@ -66,6 +71,17 @@ public class AuthenticationService {
 
         // Générer le token JWT pour cet utilisateur.
         String jwtToken = jwtService.generateToken(user);
+        
+        
+        // ✅ Vérifie si l'utilisateur est un visiteur
+        if (user.getRole() == Role.ROLE_VISITEUR) {
+            Visit visit = new Visit();
+            visit.setVisitorName(user.getNom()); // ou user.getFullName()
+            visit.setVisitDate(LocalDate.now()); // ou LocalDateTime.now()
+            visit.setVisitedPerson("Page d'accueil"); // ou autre texte selon ton design
+
+            visitRepository.save(visit); // Enregistre la visite
+        }
 
         // Construire et retourner la réponse complète.
         return AuthenticationResponse.builder()

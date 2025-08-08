@@ -123,3 +123,68 @@
   font-size: 15px;
   color: #444;
 }
+.visit-form-section {
+  margin-top: 40px;
+}
+
+.visit-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.visit-form input {
+  padding: 8px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  flex: 1;
+  min-width: 200px;
+}
+
+.visit-form button {
+  padding: 8px 16px;
+  border: none;
+  background-color: #007bff;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.visit-form button:hover {
+  background-color: #0056b3;
+}
+/* ✅ Tableau des visites */
+.recent-visits-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+}
+
+.recent-visits-table thead th {
+  background-color: #f1f3fb;
+  padding: 12px;
+  text-align: left;
+  color: #333;
+  font-size: 15px;
+  border-radius: 8px 8px 0 0;
+}
+
+.recent-visits-table tbody tr {
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: 0.3s ease;
+}
+
+.recent-visits-table tbody tr:hover {
+  transform: translateY(-3px);
+  background-color: #f5f7ff;
+}
+
+.recent-visits-table td {
+  padding: 14px 16px;
+  font-size: 14px;
+  color: #444;
+  border-bottom: 1px solid #eaeaea;
+}
+

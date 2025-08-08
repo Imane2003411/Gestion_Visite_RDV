@@ -2,6 +2,9 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Typography } from '@mui/material';
 
+import { ToastContainer } from 'react-toastify'; 
+import 'react-toastify/dist/ReactToastify.css';
+
 // Imports layouts
 import VisiteurLayout from './layouts/VisiteurLayout';
 import EmployeeLayout from './layouts/EmployeeLayout';
@@ -92,6 +95,20 @@ function App() {
           <Route path="*" element={<Typography variant="h2">404: Page non trouvée</Typography>} />
         </Routes>
       </AuthProvider>
+
+
+      <ToastContainer
+        position="bottom-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
     </Router>
   );
 }

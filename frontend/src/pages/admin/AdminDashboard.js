@@ -1,44 +1,47 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import axios from 'axios'; // <-- Ajouté
+import axios from 'axios';
 import './AdminDashboard.css';
 
 export default function AdminDashboard() {
   const [activeMenu, setActiveMenu] = useState('dashboard');
 
-  // -------------- États dynamiques ----------------
   const [employeeCount, setEmployeeCount] = useState(0);
   const [todayVisits, setTodayVisits] = useState(0);
   const [satisfactionRate, setSatisfactionRate] = useState(0);
   const [waitingTime, setWaitingTime] = useState(0);
   const [recentVisits, setRecentVisits] = useState([]);
 
-  // -------------- useEffect pour charger les données --------------
+  const fetchDashboardData = async () => {
+    try {
+      const [
+        empRes,
+        visitRes,
+        satRes,
+        waitRes,
+        recentRes
+      ] = await Promise.all([
+        axios.get('http://localhost:8083/api/dashboard/employees/count'),
+        axios.get('http://localhost:8083/api/dashboard/visits/today'),
+        axios.get('http://localhost:8083/api/dashboard/satisfaction'),
+        axios.get('http://localhost:8083/api/dashboard/waiting-time'),
+        axios.get('http://localhost:8083/api/dashboard/visits/recent')
+      ]);
+
+      setEmployeeCount(empRes.data || 0);
+      setTodayVisits(visitRes.data || 0);
+      setSatisfactionRate(satRes.data || 0);
+      setWaitingTime(waitRes.data || 0);
+      setRecentVisits(recentRes.data || []);
+    } catch (error) {
+      console.error('Erreur chargement dashboard :', error);
+    }
+  };
+
   useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        const [empRes, visitRes, satRes, waitRes, recentRes] = await Promise.all([
-          axios.get('http://localhost:8083/api/dashboard/employees/count'),
-          axios.get('http://localhost:8083/api/dashboard/visits/today'),
-          axios.get('http://localhost:8083/api/dashboard/satisfaction'),
-          axios.get('http://localhost:8083/api/dashboard/waiting-time'),
-          axios.get('http://localhost:8083/api/dashboard/visits/recent'),
-        ]);
-
-        setEmployeeCount(empRes.data);
-        setTodayVisits(visitRes.data);
-        setSatisfactionRate(satRes.data);
-        setWaitingTime(waitRes.data);
-        setRecentVisits(recentRes.data);
-      } catch (error) {
-        console.error('Erreur lors de la récupération des données du dashboard', error);
-      }
-    };
-
     fetchDashboardData();
   }, []);
 
-  // -------------------- rendu -------------------------
   const renderContent = () => {
     switch (activeMenu) {
       case 'dashboard':
@@ -90,43 +93,39 @@ export default function AdminDashboard() {
             </section>
 
             <section className="recent-visits">
-             <h3>Dernières visites</h3>
-             {recentVisits.length === 0 ? (
-             <p>Aucune visite récente</p>
-             ) : (
-             <table className="recent-visits-table">
-                <thead>
-                  <tr>
-                   <th>Nom du visiteur</th>
-                   <th>Date de visite</th>
-                   <th>Personne visitée</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentVisits.map((visit, index) => (
-                  <tr key={index}>
-                   <td>{visit.visitorName}</td>
-                   <td>{new Date(visit.visitDate).toLocaleString()}</td>
-                   <td>{visit.visitedPerson}</td>
-                  </tr>
-                  ))}
-                </tbody>
-             </table>
-                )}
+              <h3>Dernières visites</h3>
+              {recentVisits.length === 0 ? (
+                <p>Aucune visite récente</p>
+              ) : (
+                <table className="recent-visits-table">
+                  <thead>
+                    <tr>
+                      <th>Nom</th>
+                      <th>Page visitée</th>
+                      <th>Date de visite</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentVisits.map((visit, index) => (
+                      <tr key={index}>
+                        <td>{visit.visitorName}</td>
+                        <td>{visit.visitedPerson}</td>
+                        <td>{new Date(visit.visitDate).toLocaleDateString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </section>
-
           </motion.div>
         );
 
       case 'employees':
         return <h2 className="section-title">Gestion des employés</h2>;
-
       case 'history':
         return <h2 className="section-title">Historique des visites</h2>;
-
       case 'users':
         return <h2 className="section-title">Gestion des comptes utilisateurs</h2>;
-
       default:
         return null;
     }
@@ -142,6 +141,7 @@ export default function AdminDashboard() {
       >
         Tableau de bord administrateur
       </motion.h1>
+
       {renderContent()}
     </div>
   );
