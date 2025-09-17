@@ -1,0 +1,8 @@
+# Fichiers contenant secrets
+*.properties
+*.yml
+*.env
+
+# Dossiers et logs inutiles
+target/
+*.log
